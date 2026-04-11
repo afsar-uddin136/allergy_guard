@@ -9,4 +9,5 @@ import java.util.List;
 
 public interface PersonSymptomRepository extends JpaRepository<PersonSymptom, Integer> {
     List<PersonSymptom> findByPerson(Person person);
+    List<PersonSymptom> findByPersonOrderByPsIdDesc(Person person);
 }

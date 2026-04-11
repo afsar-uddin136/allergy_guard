@@ -6,10 +6,13 @@
 // --- 1. INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
     displayCurrentDate();
-    // Default entry log
+
+    // এই ফাংশনগুলোকে কল করতে হবে, নাহলে এরা রান হবে না
+    loadMedicalHistory();
+    // loadMedicineSuggestions(); // যদি মেডিসিন ফিচারের ফাংশন নাম এটা হয়, তবে এটিও দিন
+
     console.log("Allergy Guard Dashboard Initialized.");
 });
-
 // --- 2. DATE DISPLAY ---
 function displayCurrentDate() {
     const dateElement = document.getElementById('current-date');
@@ -152,3 +155,46 @@ function loadMedicineSuggestions() {
 
 // পেজ লোড হওয়ার সময় কল করুন
 document.addEventListener('DOMContentLoaded', loadMedicineSuggestions);
+
+
+
+function loadMedicalHistory() {
+    const container = document.getElementById('history-timeline');
+
+    if (!container) return; // আইডি না পেলে এরর দেবে না
+
+    fetch('/api/history/timeline')
+        .then(response => response.json())
+        .then(data => {
+            if (!data || data.length === 0) return;
+
+            let dynamicHtml = '';
+            data.forEach(item => {
+                const symptomsText = item.symptoms.join(' & ');
+                const riskClass = item.riskLevel.toLowerCase();
+
+                dynamicHtml += `
+                    <div class="timeline-item dynamic-record">
+                        <div class="timeline-marker ${riskClass}-risk"></div>
+                        <div class="timeline-content">
+                            <div class="log-date">${item.date}</div>
+                            <div class="log-card">
+                                <div class="log-header">
+                                    <h3>${symptomsText}</h3>
+                                    <span class="risk-badge ${riskClass}">${item.riskLevel} Risk</span>
+                                </div>
+                                <p class="log-details">Environment: ${item.weatherSummary}</p>
+                                <div class="log-footer">
+                                    <span>💊${item.medicineSuggestion}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // ডামি ডাটার সবার উপরে নতুন ডাটা ইনসার্ট করা
+            container.insertAdjacentHTML('afterbegin', dynamicHtml);
+        })
+        .catch(err => console.error("History fetch error:", err));
+}
