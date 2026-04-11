@@ -55,6 +55,22 @@ body { font-family: 'Inter', sans-serif; background-color: var(--main-bg); displ
     color: white;
 }
 .risk-high { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4); }
+.risk-low {
+    background-color: #ecfdf5 !important; /* খুবই হালকা সবুজ */
+    border: 2px solid #10b981 !important;   /* গাঢ় সবুজ বর্ডার */
+    color: #064e3b !important;              /* লেখাগুলো গাঢ় সবুজ হবে */
+}
+
+/* ভেতরের লেখার কালার ঠিক করা */
+.risk-low h3,
+.risk-low h2 {
+    color: #064e3b !important;
+}
+
+/* আইকন এর কালার সবুজ করা */
+.risk-low .risk-icon {
+    color: #10b981 !important;
+}
 .risk-info h3 { font-size: 1rem; opacity: 0.9; font-weight: 400; }
 .risk-info h2 { font-size: 2.5rem; font-weight: 800; }
 .risk-icon { font-size: 3.5rem; }
