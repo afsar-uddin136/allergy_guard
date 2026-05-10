@@ -20,15 +20,15 @@ public class SymptomService {
 
     public void linkSymptomToUser(Person user, List<String> symptomNames) {
         for (String name : symptomNames) {
-            // ১. ডাটাবেস থেকে সিম্পটমটি খুঁজে বের করা
+
             Symptom symptom = symptomRepository.findBySymptomName(name)
                     .orElseThrow(() -> new RuntimeException("Symptom not found: " + name));
 
-            // ২. রিলেশনশিপ তৈরি করা (PersonSymptom টেবিলে সেভ করা)
+
             PersonSymptom ps = new PersonSymptom();
             ps.setPerson(user);
             ps.setSymptom(symptom);
-            ps.setSeverity("Normal"); // ডিফল্ট ভ্যালু
+            ps.setSeverity("Normal");
 
             personSymptomRepository.save(ps);
         }

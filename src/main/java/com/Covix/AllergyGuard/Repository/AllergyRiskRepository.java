@@ -8,6 +8,6 @@ import java.util.Optional;
 @Repository
 public interface AllergyRiskRepository extends JpaRepository<AllergyRisk, Integer> {
 
-    // এনটিটির 'personId' এবং 'riskId' ভেরিয়েবলের সাথে মিলিয়ে মেথড নাম
+
     Optional<AllergyRisk> findFirstByPersonIdOrderByRiskIdDesc(int personId);
 }

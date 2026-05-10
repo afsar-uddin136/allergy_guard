@@ -19,29 +19,36 @@ public class PersonController {
     @Autowired
     private AllergyRiskRepository riskRepo;
 
+    // Show the registration form
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("person", new Person());
         return "register";
     }
 
+    // Process registration data
     @PostMapping("/register")
     public String registerSubmit(@ModelAttribute("person") Person person, Model model) {
         String result = service.register(person);
+
+        // If registration is successful, redirect to login page
         if (result.equals("Success")) {
             return "redirect:/login";
         }
-        // এরর হলে মেসেজ এবং অবজেক্ট দুটোই ফেরত পাঠাতে হবে
+
+        // If error occurs, stay on register page and show error message
         model.addAttribute("error", result);
         model.addAttribute("person", person);
         return "register";
     }
 
+    // Show the login form
     @GetMapping("/login")
     public String loginForm() {
         return "login";
     }
 
+    // Process login credentials
     @PostMapping("/login-process")
     public String loginProcess(@RequestParam String email,
                                @RequestParam String password,
@@ -51,35 +58,48 @@ public class PersonController {
         Person p = service.login(email, password);
 
         if (p != null) {
+            // Save the entire Person object in the server-side session
             session.setAttribute("user", p);
-            // এখানে '/dashboard' হবে, কারণ আপনার মেথড ম্যাপ করা আছে '/dashboard'-এ
             return "redirect:/dashboard";
         }
 
+        // Show error if authentication fails
         model.addAttribute("error", "Invalid email or password");
         return "login";
     }
 
+    // Secure Dashboard route
     @GetMapping("/dashboard")
     public String showDashboard(HttpSession session, Model model) {
+        // Retrieve the logged-in user from the session
         Person p = (Person) session.getAttribute("user");
+
+        // If no user is in session, redirect to login page for security
         if (p == null) return "redirect:/login";
 
-        // ১. ট্রিগার দ্বারা তৈরি করা লেটেস্ট রিস্ক বের করা
+        // Fetch the latest allergy risk for this specific person
         String riskStatus = riskRepo.findFirstByPersonIdOrderByRiskIdDesc(p.getPerson_id())
-                .map(AllergyRisk::getRiskLevel) // এটি এখন getRiskLevel() হবে, getRisk_level() নয়
-                .orElse("LOW"); // ডেটা না থাকলে ডিফল্ট LOW দেখাবে
+                .map(AllergyRisk::getRiskLevel)
+                .orElse("LOW");
 
+        // Pass user details to the Thymeleaf template
         model.addAttribute("name", p.getName());
         model.addAttribute("age", p.getAge());
-        model.addAttribute("riskStatus", riskStatus); // এটি ড্যাশবোর্ডে যাবে
+        model.addAttribute("riskStatus", riskStatus);
+
+        /* CRITICAL UPDATE:
+           Pass the person_id to the model so JavaScript can save it
+           in LocalStorage for future API calls.
+        */
+        model.addAttribute("userId", p.getPerson_id());
 
         return "dashboard";
     }
 
+    // Invalidate session and logout the user
     @GetMapping("/logout")
     public String logout(HttpSession session) {
-        session.invalidate();
+        session.invalidate(); // Destroy session on the server
         return "redirect:/login";
     }
 }

@@ -11,8 +11,8 @@ import lombok.Data;
 public class PersonSymptom {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ps_id") // ডাটাবেসের কলাম নাম
-    private int psId;       // জাভার ভেরিয়েবল নাম (ps_id থেকে psId করলাম)
+    @Column(name = "ps_id")
+    private int psId;
 
     @ManyToOne
     @JoinColumn(name = "person_id")

@@ -27,7 +27,7 @@
 
     <section id="dashboard" class="content-section active">
         <header class="page-header">
-            <h1>Daily Risk Overview</h1>
+            <h1>Risk in <span id="loc-name">Loading...</span></h1>
             <p class="date-today" id="current-date"></p>
         </header>
 
@@ -255,6 +255,12 @@
     </section>
 
 </main>
+
+<script th:inline="javascript">
+    // Bridge: Saving Java Session ID to JavaScript LocalStorage
+    const idFromJava = [[${userId}]];
+    localStorage.setItem('userId', idFromJava);
+</script>
 
 <script src="/js/dashboard.js"></script>
 </body>

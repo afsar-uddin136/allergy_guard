@@ -11,11 +11,11 @@ public class AllergyRisk {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "risk_id") // ডাটাবেসের কলাম নাম
-    private int riskId;       // জাভার ভেরিয়েবল নাম
+    @Column(name = "risk_id")
+    private int riskId;
 
     @Column(name = "person_id")
-    private int personId;     // জাভার ভেরিয়েবল নাম
+    private int personId;
 
     @Column(name = "weather_id")
     private int weatherId;

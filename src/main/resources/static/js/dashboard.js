@@ -4,12 +4,14 @@
  */
 
 // --- 1. INITIALIZATION ---
+const userId = localStorage.getItem('userId');
 document.addEventListener('DOMContentLoaded', () => {
     displayCurrentDate();
-
-    // এই ফাংশনগুলোকে কল করতে হবে, নাহলে এরা রান হবে না
     loadMedicalHistory();
-    // loadMedicineSuggestions(); // যদি মেডিসিন ফিচারের ফাংশন নাম এটা হয়, তবে এটিও দিন
+    loadMedicineSuggestions();
+
+    // লোকেশন ভিত্তিক আপডেট শুরু করা
+    fetchWeatherByLocation();
 
     console.log("Allergy Guard Dashboard Initialized.");
 });
@@ -198,3 +200,60 @@ function loadMedicalHistory() {
         })
         .catch(err => console.error("History fetch error:", err));
 }
+
+function fetchWeatherByLocation() {
+    if (navigator.geolocation) {
+        // লোকেশন নেওয়ার সময় high accuracy এনাবল করুন
+        navigator.geolocation.getCurrentPosition(async (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            // এটি রামগড়ের কোঅর্ডিনেট কি না চেক করার জন্য
+            console.log(`BROWSER LOCATION: Lat ${lat}, Lon ${lon}`);
+
+            updateDashboardData(lat, lon);
+        }, (error) => {
+            console.error("Location Error:", error.message);
+            updateDashboardData(23.8103, 90.4125);
+        }, { enableHighAccuracy: true }); // এটি যোগ করুন
+    }
+}
+
+async function updateDashboardData(lat, lon) {
+   const userId = localStorage.getItem('userId');
+
+       // 2. Safety Check: If no user ID, don't make the API call
+       if (!userId) {
+           console.error("No User ID found in storage!");
+           return;
+       }
+    try {
+        // কন্ট্রোলারের পাথ অনুযায়ী ইউআরএল ঠিক করা হলো
+        const response = await fetch(`/api/weather/current/${userId}?lat=${lat}&lon=${lon}`);
+
+        // এখন আর SyntaxError আসবে না কারণ ব্যাকএন্ড থেকে JSON আসছে
+        const data = await response.json();
+
+        if (data && data.weather) {
+            // ওয়েদার মেট্রিক্স আপডেট
+            document.getElementById('loc-name').innerText = data.weather.locationName;
+            document.getElementById('temp-val').innerText = data.weather.temperature + "°C";
+            document.getElementById('hum-val').innerText = data.weather.humidity + "%";
+            document.getElementById('pollen-val').innerText = data.weather.pollen_level;
+            document.getElementById('aqi-val').innerText = data.weather.airQuality + " AQI";
+
+            // রিস্ক স্ট্যাটাস আপডেট
+            if (data.risk) {
+                document.getElementById('risk-status').innerText = data.risk.riskLevel + " Risk";
+            }
+
+            // লোকেশন নাম আপডেট
+            document.querySelector('.page-header h1').innerText = "Risk in " + data.weather.locationName;
+        }
+    } catch (error) {
+        console.error("Dashboard update failed:", error);
+    }
+}
+
+// পেজ লোড হওয়ার সময় কল হবে
+window.onload = fetchWeatherByLocation;

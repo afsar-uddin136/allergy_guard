@@ -12,7 +12,7 @@ public class PersonService {
     private PersonRepository repo;
 
     public String register(Person p) {
-        // ইমেইল চেক করা যেন ডুপ্লিকেট না হয়
+
         if (repo.findByEmail(p.getEmail()) != null) {
             return "Email already exists!";
         }

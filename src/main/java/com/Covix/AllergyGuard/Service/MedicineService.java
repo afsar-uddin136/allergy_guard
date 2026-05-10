@@ -18,17 +18,17 @@ public class MedicineService {
     private PersonSymptomRepository psRepo;
 
     public List<Medicine> getSuggestionsForUser(Person user) {
-        // ১. ইউজারের লেটেস্ট রিস্ক লেভেল আনা
+
         String currentRisk = riskRepo.findFirstByPersonIdOrderByRiskIdDesc(user.getPerson_id())
                 .map(AllergyRisk::getRiskLevel)
                 .orElse("LOW");
 
-        // ২. ইউজারের আজকের সিম্পটমগুলোর নাম বের করা
+
         List<String> userSymptoms = psRepo.findByPerson(user).stream()
                 .map(ps -> ps.getSymptom().getSymptomName())
                 .collect(Collectors.toList());
 
-        // ৩. ডাটাবেস থেকে ম্যাচিং ওষুধ নিয়ে আসা
+
         return medicineRepo.findSuggestions(currentRisk, userSymptoms);
     }
 }

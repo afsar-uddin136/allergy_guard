@@ -11,5 +11,5 @@ public class MedicalHistoryDTO {
     private List<String> symptoms;
     private String riskLevel;
     private String weatherSummary;
-    private String medicineSuggestion;// যেমন: 32°C, High Pollen
+    private String medicineSuggestion;
 }
